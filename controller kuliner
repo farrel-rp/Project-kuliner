@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\KulinerModel;
+
+class Kuliner extends BaseController
+{
+    // MENAMPILKAN DATA
+    public function index()
+    {
+        $model = new KulinerModel();
+
+        $data['kuliner'] = $model->findAll();
+
+        return view('kuliner/index', $data);
+    }
+
+    // FORM TAMBAH DATA
+    public function create()
+    {
+        return view('kuliner/create');
+    }
+
+    // SIMPAN DATA
+    public function save()
+    {
+        $model = new KulinerModel();
+
+        // upload foto
+        $foto = $this->request->getFile('foto');
+
+        $namaFoto = $foto->getRandomName();
+
+        $foto->move('uploads', $namaFoto);
+
+        // simpan database
+        $model->save([
+            'nama' => $this->request->getPost('nama'),
+            'alamat' => $this->request->getPost('alamat'),
+            'deskripsi' => $this->request->getPost('deskripsi'),
+            'foto' => $namaFoto
+        ]);
+
+        return redirect()->to('/');
+    }
+
+    // FORM EDIT
+    public function edit($id)
+    {
+        $model = new KulinerModel();
+
+        $data['kuliner'] = $model->find($id);
+
+        return view('kuliner/edit', $data);
+    }
+
+    // UPDATE DATA
+    public function update($id)
+    {
+        $model = new KulinerModel();
+
+        $model->update($id, [
+            'nama' => $this->request->getPost('nama'),
+            'alamat' => $this->request->getPost('alamat'),
+            'deskripsi' => $this->request->getPost('deskripsi')
+        ]);
+
+        return redirect()->to('/');
+    }
+
+    // HAPUS DATA
+    public function delete($id)
+    {
+        $model = new KulinerModel();
+
+        $model->delete($id);
+
+        return redirect()->to('/');
+    }
+}
